@@ -9,10 +9,15 @@ description = "Motor de cálculo para el diseño y dimensionamiento de redes de 
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
-authors = [{ name = "Ariel Luján Giamportone", email = "giamportone1@gmail.com" }]
-keywords = ["fisheries", "trawl", "fishing-gear", "naval-engineering", "FAO"]
+authors = [{ name = "Ariel Luján Giamportone" }]
+keywords = [
+  "fisheries", "trawl", "trawl-net", "fishing-gear", "naval-engineering", "fisheries-engineering",
+  "FAO", "simulation", "optimization",
+]
 classifiers = [
   "Development Status :: 5 - Production/Stable",
+  "Environment :: Console",
+  "Intended Audience :: Education",
   "Intended Audience :: Science/Research",
   "License :: OSI Approved :: MIT License",
   "Natural Language :: Spanish",
@@ -60,6 +65,7 @@ Application = "https://arielgiamportone.github.io/trawl-design-lab/app/"
 Changelog = "https://github.com/arielgiamportone/trawl-design-lab/blob/main/CHANGELOG.md"
 Issues = "https://github.com/arielgiamportone/trawl-design-lab/issues"
 Origin = "https://github.com/arielgiamportone/Trawl_net_model_in_Advanced_Excel"
+DOI = "https://doi.org/10.5281/zenodo.23657981"
 
 [dependency-groups]
 dev = [

@@ -5,7 +5,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); e
 
 ## [Sin publicar]
 
-## [1.2.1] - 2026-11-08
+## [1.2.1] - 2026-12-08
+
+### Metadatos
+- Autor con ORCID y sin correo público en PyPI, `CITATION.cff` y Zenodo; enlaces a GitHub, PyPI, el DOI y el
+  preprint del modelo en Excel; más palabras clave y clasificadores.
+
 
 Correcciones de coherencia entre el resultado principal, la economía y el optimizador, y en buques
 grandes.
