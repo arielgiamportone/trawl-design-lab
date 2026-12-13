@@ -7,6 +7,7 @@ import inspect
 import math
 import os
 import re
+import threading
 from collections.abc import Iterator
 from contextlib import contextmanager
 from functools import cache
@@ -82,14 +83,29 @@ def refine_allowed() -> bool:
 #: Archivos de red que no validan como ``NetSpec`` (nombre → error), para diagnóstico.
 NET_LOAD_ERRORS: dict[str, str] = {}
 
+#: Serializa la primera carga del catálogo. Con la CPU mínima del plan gratuito de Render,
+#: varios pedidos simultáneos (los chequeos de salud se reintentan cada pocos segundos)
+#: recalculaban todos a la vez la misma carga memorizada y ninguno terminaba nunca.
+_CATALOG_LOCK = threading.RLock()
 
-@cache
+
+def nets_loaded() -> bool:
+    """Si las redes del paquete ya se cargaron (``net_presets`` memorizado)."""
+    return _net_presets.cache_info().currsize > 0
+
+
 def net_presets() -> dict[str, NetSpec]:
     """Redes del paquete (``data/*.yaml`` y ``data/nets/*.yaml``) que validan como ``NetSpec``.
 
     Las que no validan se registran en :data:`NET_LOAD_ERRORS` en lugar de descartarse en
-    silencio.
+    silencio. Se carga una sola vez, aunque lleguen varios pedidos a la vez.
     """
+    with _CATALOG_LOCK:
+        return _net_presets()
+
+
+@cache
+def _net_presets() -> dict[str, NetSpec]:
     from trawlkit.io.loader import net_files
 
     out: dict[str, NetSpec] = {}
@@ -107,12 +123,18 @@ def net_presets() -> dict[str, NetSpec]:
     return out
 
 
-@cache
 def catalog_items() -> list[dict[str, Any]]:
     """Resumen de cada red para filtrar el catálogo (ver ``CatalogItem``).
 
-    Corre el validador y la cobertura de procedencia de cada red una sola vez (memorizado).
+    Corre el validador y la cobertura de procedencia de cada red una sola vez (memorizado),
+    aunque lleguen varios pedidos a la vez.
     """
+    with _CATALOG_LOCK:
+        return _catalog_items()
+
+
+@cache
+def _catalog_items() -> list[dict[str, Any]]:
     from trawlkit.netcheck import summary
     from trawlkit.provenance import coverage
     from trawlkit.topology import has_sides

@@ -15,6 +15,44 @@ def test_health() -> None:
     assert r.status_code == 200 and r.json()["status"] == "ok"
 
 
+def test_health_does_not_load_catalog(monkeypatch: pytest.MonkeyPatch) -> None:
+    """``/health`` no espera al catálogo: con la CPU de Render superaba los 5 s del chequeo."""
+    from trawlkit.api import service
+
+    def boom() -> None:
+        raise AssertionError("/health no debe cargar las redes")
+
+    monkeypatch.setattr(service, "net_presets", boom)
+    monkeypatch.setattr(service, "catalog_items", boom)
+    assert client.get("/health").status_code == 200
+
+
+def test_catalog_loads_once_under_concurrency(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Varios pedidos simultáneos cargan las redes una sola vez (no en paralelo)."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    from trawlkit.api import service
+    from trawlkit.io import loader
+
+    calls = []
+    real = loader.net_files
+
+    def counted() -> list:  # type: ignore[type-arg]
+        calls.append(1)
+        return real()
+
+    monkeypatch.setattr(loader, "net_files", counted)
+    service._catalog_items.cache_clear()
+    service._net_presets.cache_clear()
+    try:
+        with ThreadPoolExecutor(8) as pool:
+            results = list(pool.map(lambda _: service.catalog_items(), range(8)))
+    finally:
+        monkeypatch.undo()
+    assert len(calls) == 1 and service.nets_loaded()
+    assert all(r is results[0] for r in results)
+
+
 def test_catalogs() -> None:
     nets = {n["id"] for n in client.get("/catalog/nets").json()}
     assert {"fao_a3_standard", "fao_a3_modified"} <= nets

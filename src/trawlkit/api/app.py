@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import os
 import tempfile
+import threading
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Any, Literal
@@ -87,10 +90,31 @@ from trawlkit.i18n import normalize_lang, reset_lang, set_lang, t
 from trawlkit.io.schema import Door, NetSpec, Vessel
 from trawlkit.model import DesignResult
 
+
+def _warm_catalog() -> None:
+    """Carga las redes y el resumen del catálogo (memorizados) fuera del pedido."""
+    service.net_presets()
+    service.catalog_items()
+
+
+@asynccontextmanager
+async def _lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    """Prepara al arrancar lo caro de memorizar, para que ``/health`` responda al instante.
+
+    En el plan gratuito de Render (0,15 CPU), calcular el catálogo dentro de ``/health``
+    tardaba más que los 5 s del chequeo de salud, y los reintentos acumulados dejaban el
+    servicio sin responder (despliegues fallidos de diciembre de 2026).
+    """
+    _contract()
+    threading.Thread(target=_warm_catalog, name="trawlkit-warm", daemon=True).start()
+    yield
+
+
 app = FastAPI(
     title="trawlkit API",
     version=__version__,
     description="Diseño y dimensionamiento de redes de arrastre (motor trawlkit).",
+    lifespan=_lifespan,
 )
 
 _origins = [o.strip() for o in os.environ.get("TRAWLKIT_CORS_ORIGINS", "*").split(",") if o]
@@ -127,11 +151,12 @@ async def _not_found(_: Request, exc: service.NotFoundError) -> JSONResponse:
 
 
 @app.get("/health", response_model=Health)
-def health() -> Health:
+async def health() -> Health:
     """Comprobación de vida, con la versión, la huella de rutas y el commit desplegado."""
+    # Responde al instante (en el bucle de eventos, sin esperar al catálogo): ``nets_failed``
+    # se informa una vez cargadas las redes, que se cargan en segundo plano al arrancar.
     commit = os.environ.get("RENDER_GIT_COMMIT") or os.environ.get("TRAWLKIT_COMMIT") or None
-    service.net_presets()  # registra las redes que no validan
-    failed = sorted(service.NET_LOAD_ERRORS) or None
+    failed = (sorted(service.NET_LOAD_ERRORS) or None) if service.nets_loaded() else None
     return Health(
         status="ok", version=__version__, contract=_contract(), commit=commit, nets_failed=failed
     )

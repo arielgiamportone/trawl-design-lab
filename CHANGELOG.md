@@ -5,6 +5,13 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); e
 
 ## [Sin publicar]
 
+### Corregido
+- **API en Render**: `/health` responde al instante y ya no carga el catálogo de redes. Con la CPU del
+  plan gratuito (0,15 CPU), esa carga superaba los 5 s del chequeo de salud. Los reintentos la
+  recalculaban en paralelo y el servicio dejaba de responder: los despliegues del 9 y del 11 de
+  diciembre de 2026 fallaron por tiempo de espera. Las redes y el resumen del catálogo se cargan
+  una sola vez, en segundo plano al arrancar, aunque lleguen varios pedidos a la vez.
+
 ## [1.2.1] - 2026-12-08
 
 ### Metadatos
