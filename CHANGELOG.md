@@ -5,6 +5,11 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); e
 
 ## [Sin publicar]
 
+### Añadido
+- `portal.yaml`: manifiesto que leen el Portal de datos pesqueros (UTN) y los demás proyectos (versión, DOI,
+  endpoints estables de la API, grupos de rutas experimentales y especies compartidas con el catálogo común
+  de MarArg). `tests/test_portal.py` comprueba que coincida con el código y avisa de rutas nuevas sin declarar.
+
 ### Corregido
 - **API en Render**: `/health` responde al instante y ya no carga el catálogo de redes. Con la CPU del
   plan gratuito (0,15 CPU), esa carga superaba los 5 s del chequeo de salud. Los reintentos la
