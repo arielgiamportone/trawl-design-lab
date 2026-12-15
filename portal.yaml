@@ -1,0 +1,59 @@
+# Manifiesto para el Portal de datos pesqueros (UTN) y los demás proyectos del ecosistema.
+# Formato «manifiesto-portal/1»: el portal lo lee de la rama principal para saber qué versión hay, qué
+# ofrece y qué cambió, sin despertar la API (plan gratuito de Render). Se actualiza en el mismo PR que
+# cambia la versión; tests/test_portal.py comprueba que coincida con el código.
+formato: manifiesto-portal/1
+id: trawl-design-lab
+nombre: Trawl Design Lab
+modulo: Ingeniería de artes y buques
+version: 1.2.1                       # = trawlkit.__version__, CITATION.cff y CHANGELOG.md
+fecha: 2026-12-08
+estado: produccion                   # produccion | beta | investigacion | archivado
+cambios: CHANGELOG.md
+doi: 10.5281/zenodo.23657981         # DOI concepto (todas las versiones)
+licencia: {codigo: MIT, documentacion_y_datos: CC BY 4.0}
+
+interfaces:
+  paquete: {nombre: trawlkit, url: "https://pypi.org/project/trawlkit/"}
+  app: https://arielgiamportone.github.io/trawl-design-lab/app/       # funciona sin conexión
+  docs: https://arielgiamportone.github.io/trawl-design-lab/
+  api:
+    url: https://trawl-design-lab-api.onrender.com
+    plan: gratuito, se duerme          # no hacer sondeos periódicos
+    version_api: 1.2.1                 # la API muestra trawlkit.__version__
+    endpoints:                         # estable: no cambia sin subir la versión mayor
+      - {ruta: /health, estabilidad: estable}
+      - {ruta: /catalog/nets, estabilidad: estable}
+      - {ruta: "/catalog/nets/{net_id}", estabilidad: estable}
+      - {ruta: "/catalog/nets/{net_id}/provenance", estabilidad: estable}
+      - {ruta: /catalog/species, estabilidad: estable}
+      - {ruta: /catalog/vessels, estabilidad: estable}
+      - {ruta: /design, estabilidad: estable}
+      - {ruta: /simulate, estabilidad: estable}
+      - {ruta: /simulate/selectivity, estabilidad: estable}
+      - {ruta: /economics, estabilidad: estable}
+    grupos:                            # el resto de las rutas, por prefijo
+      - {prefijo: /catalog/, estabilidad: experimental}
+      - {prefijo: /design/, estabilidad: experimental}
+      - {prefijo: /simulate/, estabilidad: experimental}
+      - {prefijo: /economics/, estabilidad: experimental}
+      - {prefijo: /optimize, estabilidad: experimental}
+      - {prefijo: /doors/, estabilidad: experimental}
+      - {prefijo: /components/, estabilidad: experimental}
+      - {prefijo: /batch/, estabilidad: experimental}
+      - {prefijo: /prices/, estabilidad: experimental}
+      - {prefijo: /sensors/, estabilidad: experimental}
+      - {prefijo: /teaching/, estabilidad: experimental}
+      - {prefijo: /classroom/, estabilidad: experimental}   # modo docente «Aula UTN»
+      - {prefijo: /params, estabilidad: experimental}
+      - {prefijo: /errata, estabilidad: experimental}
+
+# Con qué proyectos se cruzan los códigos: las especies de src/trawlkit/data/species.yaml tienen su
+# equivalencia en el catálogo común de MarArg (src/mararg/referencia/equivalencias.csv).
+relaciones:
+  - proyecto: mararg
+    por: especies
+    codigos: [hake_hubbsi, pleoticus]
+
+fuentes:
+  - {nombre: "FAO, catálogo de redes de arrastre (procedencia por red en /catalog/nets/{net_id}/provenance)"}

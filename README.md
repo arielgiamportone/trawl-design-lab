@@ -228,6 +228,13 @@ El despliegue (GitHub Pages para el libro y la app, Render para la API) está en
 
 El detalle de cada versión está en el [CHANGELOG](https://github.com/arielgiamportone/trawl-design-lab/blob/main/CHANGELOG.md).
 
+## Integración con otros proyectos
+
+Trawl Design Lab es el módulo de ingeniería de artes y buques del Portal de datos pesqueros que se propone a
+la UTN, junto con MarArg y CFP Audit Intelligence. [`portal.yaml`](portal.yaml) declara la versión, el DOI,
+los endpoints estables y las especies que comparte con el catálogo común de MarArg; una prueba comprueba que
+coincida con el código.
+
 ## Cómo citar
 
 Ver [`CITATION.cff`](https://github.com/arielgiamportone/trawl-design-lab/blob/main/CITATION.cff)
