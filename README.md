@@ -230,8 +230,8 @@ El detalle de cada versión está en el [CHANGELOG](https://github.com/arielgiam
 
 ## Integración con otros proyectos
 
-Trawl Design Lab es el módulo de ingeniería de artes y buques del Portal de datos pesqueros que se propone a
-la UTN, junto con MarArg y CFP Audit Intelligence. [`portal.yaml`](portal.yaml) declara la versión, el DOI,
+Trawl Design Lab es el módulo de ingeniería de artes y buques del Portal de datos pesqueros, una propuesta
+en preparación, junto con MarArg y CFP Audit Intelligence. [`portal.yaml`](portal.yaml) declara la versión, el DOI,
 los endpoints estables y las especies que comparte con el catálogo común de MarArg; una prueba comprueba que
 coincida con el código.
 
