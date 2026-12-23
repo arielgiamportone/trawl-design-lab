@@ -6,7 +6,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); e
 ## [Sin publicar]
 
 ### Añadido
-- `portal.yaml`: manifiesto que leen el Portal de datos pesqueros (UTN) y los demás proyectos (versión, DOI,
+- `portal.yaml`: manifiesto que leen el Portal de datos pesqueros y los demás proyectos (versión, DOI,
   endpoints estables de la API, grupos de rutas experimentales y especies compartidas con el catálogo común
   de MarArg). `tests/test_portal.py` comprueba que coincida con el código y avisa de rutas nuevas sin declarar.
 
