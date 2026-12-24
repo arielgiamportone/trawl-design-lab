@@ -178,9 +178,12 @@ Without Docker, the API is started with `uv run trawlkit serve` (see {doc}`web`)
   and, if they differ, the header shows “API out of date” and the route 404s explain the cause.
   Render redeploys each commit to `main` with green CI by itself (a few minutes later). If that
   does not happen: Render → service `trawl-design-lab-api` → **Manual Deploy → Deploy latest
-  commit**. The “Docs” workflow ends with the `api-check` job, which waits up to 20 minutes for
-  the API to serve the same contract as the app and leaves a warning in the summary if it does not
-  (`python tools/check_api_contract.py URL_API` checks it from a terminal). Previously, the
+  commit**. When Render finishes a deploy, the “Contrato de la API” workflow checks that the API
+  serves the same contract as the app and leaves a warning in the summary if it does not
+  (`python tools/check_api_contract.py URL_API` checks it from a terminal). That check used to be
+  the last job of “Docs”, and Render, which deploys once every check on the commit passes, waited
+  for it: when a commit changed routes, “Docs” waited 20 minutes for an API that was not deployed
+  until “Docs” finished. Previously, the
   Blueprint had a `buildFilter` by paths: if the last commit of a push did not touch `src/`, the
   API was not redeployed even if the earlier ones did change it. It was removed; if the service was
   created with the filter, Render removes it when syncing the Blueprint (or in *Settings → Build

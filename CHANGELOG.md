@@ -16,6 +16,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); e
   recalculaban en paralelo y el servicio dejaba de responder: los despliegues del 9 y del 11 de
   diciembre de 2026 fallaron por tiempo de espera. Las redes y el resumen del catálogo se cargan
   una sola vez, en segundo plano al arrancar, aunque lleguen varios pedidos a la vez.
+- **Despliegue de la API**: la comprobación del contrato de la API en línea pasó del flujo «Docs»
+  a un flujo propio («Contrato de la API») que corre cuando Render termina de desplegar. Render
+  espera a todos los checks del commit, y ese job esperaba hasta 20 minutos a la API nueva, así
+  que demoraba el despliegue.
 
 ## [1.2.1] - 2026-12-08
 

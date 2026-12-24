@@ -1,0 +1,28 @@
+name: Contrato de la API
+# Después de cada despliegue correcto de la API en Render, comprueba que sirva las mismas rutas que
+# la app de ese commit. Corre con el evento deployment_status (Render informa sus despliegues a
+# GitHub) y no como job de «Docs»: Render despliega cuando pasan todos los checks del commit, así que
+# un job que espera a la API nueva dentro de esos checks retrasaba el despliegue 20 minutos.
+# Sólo avisa: no hace fallar nada.
+on:
+  deployment_status:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  api-check:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.deployment_status.state == 'success' &&
+       github.event.deployment.environment == 'main - trawl-design-lab-api')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.deployment.sha || github.sha }}
+      - name: Contrato de la API en línea
+        run: >
+          python3 tools/check_api_contract.py
+          "${{ vars.TRAWLKIT_API_URL || 'https://trawl-design-lab-api.onrender.com' }}"
+          --wait 300

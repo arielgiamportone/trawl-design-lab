@@ -172,10 +172,13 @@ Sin Docker, la API se levanta con `uv run trawlkit serve` (ver {doc}`web`).
   (el commit desplegado, `RENDER_GIT_COMMIT`); la app compara esa huella con la de su build y, si
   difieren, la cabecera muestra «API desactualizada» y los 404 de ruta explican la causa. Render
   redespliega solo cada commit de `main` con la CI en verde (unos minutos después). Si no pasa:
-  Render → servicio `trawl-design-lab-api` → **Manual Deploy → Deploy latest commit**. El flujo
-  «Docs» termina con el job `api-check`, que espera hasta 20 minutos a que la API sirva el mismo
-  contrato que la app y deja un aviso en el resumen si no lo consigue
-  (`python tools/check_api_contract.py URL_API` lo comprueba desde una terminal). Antes, el
+  Render → servicio `trawl-design-lab-api` → **Manual Deploy → Deploy latest commit**. Cuando Render
+  termina un despliegue, el flujo «Contrato de la API» comprueba que la API sirva el mismo
+  contrato que la app y deja un aviso en el resumen si no coincide
+  (`python tools/check_api_contract.py URL_API` lo comprueba desde una terminal). Antes esa
+  comprobación era el último job de «Docs», y Render, que despliega cuando pasan todos los checks
+  del commit, la esperaba: si el commit cambiaba rutas, «Docs» esperaba 20 minutos a una API que no
+  se desplegaba hasta que «Docs» terminara. Antes, el
   Blueprint tenía un `buildFilter` por rutas: si el último commit de un push no tocaba `src/`, la
   API no se redesplegaba aunque los anteriores sí la cambiaran. Se quitó; si el servicio se creó
   con el filtro, Render lo quita al sincronizar el Blueprint (o en *Settings → Build Filters*).
